@@ -267,6 +267,27 @@ Plejd mesh lighting system (custom integration `plejd`). Lights are named by loc
 - **Partyrummet**: `light.takspottar`, `light.taklampa`
 - **Utomhus**: `light.belysning_staket`, `light.takfot`, `light.takfotbelysning_baksida`, `light.gangbelysning`, `light.belysning_grasmatta_baksida`, `light.ledlist_garageport`, `light.garge_yttervagg`
 
+### Plejd-gotcha: tvåkanalsenheter och enhetsregistret (0.22.0)
+Plejd ≥ 0.22.0 (installerat 2026-10-06, `thomasloven/hass_plejd`) gör *huvudutgången* på DIM-02/REL-02
+till primär enhet (bär Bluetooth-adressen) och den andra utgången till `via_device`. Gamla registerposter
+från < 0.22.0 kan ha adressen på fel utgång, eller båda utgångarnas identifiers hopslagna på en enhet.
+Då faller hela config-entryn (`setup_error`) och **alla** Plejd-entiteter blir `unavailable` — tyst, utan
+notis. Hände 2026-10-06 → 2026-10-22 (upptäckt vid review; upstream-issue #177, öppen).
+- **Symptom i loggen:** `plejd: Not adding entity … connections [('bluetooth', …)] are already
+  registered for device <id> of the same config entry` (adressen på fel enhet) eller
+  `HomeAssistantError: A device can not be its own via device` (hopslagna identifiers), båda från
+  `plejd_entity.py` `register_unknown_device`.
+- **Diagnos:** gruppera Plejd-enheterna i `.storage/core.device_registry` per BLE-adress (första delen av
+  identifier `MAC:objectId`). Friskt = exakt en enhet per adress har `connections`, och den har inget
+  `via_device_id`; ingen enhet har > 1 identifier.
+- **Fix:** ta bort den felaktiga enheten via websocket `config/device_registry/remove_config_entry`
+  (device_id + Plejds entry-id `01KF8M8SGFQ74FJJXTMV1M38B3`), sedan **`ha core restart`** — enbart
+  `entry reload` ger "has already been setup". HA återskapar enheten (samma device-id) och entity_id:n
+  behålls (`light.bordslampa_tak_kok`, `light.takspottar_3`, `light.fonsterlampor_2`, `light.takbelysning`
+  verifierat). Diagnostik-entiteterna (`switch.may_be_gateway_N`, `sensor.rssi_N`) skapas bara för
+  primära enheter, så de försvinner för sekundärutgången — refereras inte någonstans.
+- Lokal patch mot `*`-splitten (se Bermuda-minnet) finns inte längre i 0.22.0 — behövs inte heller.
+
 ## ESPHome Devices
 | Device | Purpose |
 |--------|---------|
