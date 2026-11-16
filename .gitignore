@@ -141,3 +141,7 @@ notebooks/home-assistant/
 
 # Genererade GPS-/ruttkartor (personliga positionsdata)
 www/kartor/
+
+# Lokala skärmdumpar/arkiv (inte i publika repot)
+screenshots/
+backups-custom_components-removed-*.tar.gz
