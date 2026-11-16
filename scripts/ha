@@ -18,6 +18,7 @@ usage() {
     echo "  core stop        - Stop Home Assistant Core"
     echo "  core start       - Start Home Assistant Core"
     echo "  core info        - Show Core info"
+    echo "  core update [ver] [--backup] - Update Core (default latest, no HA backup)"
     echo "  core logs [-f] [N] - Show Core logs (N=lines, default 100)"
     echo "  supervisor info  - Show Supervisor info"
     echo "  supervisor logs [-f] [N] - Show Supervisor logs (N=lines, default 100)"
@@ -96,6 +97,20 @@ except Exception as e:
                 ;;
             info)
                 api_get "/core/info" | python3 -m json.tool 2>/dev/null || api_get "/core/info"
+                ;;
+            update)
+                # ha core update [version] [--backup]  (default: latest, no HA backup — take a PBS snapshot first)
+                version=""; backup=false
+                for a in "${@:3}"; do
+                    case "$a" in
+                        --backup) backup=true ;;
+                        *) version="$a" ;;
+                    esac
+                done
+                payload="{\"backup\": $backup${version:+, \"version\": \"$version\"}}"
+                echo "Updating Home Assistant Core ($payload) — this blocks until the update is done..."
+                curl -s -m 1800 -X POST "$SUPERVISOR_API/core/update" -H "$AUTH_HEADER" -H "Content-Type: application/json" -d "$payload"
+                echo
                 ;;
             logs)
                 shift 2

@@ -735,6 +735,7 @@ The `ha` command is available via `/config/scripts/ha`.
 /config/scripts/ha core logs -f     # follow logs
 /config/scripts/ha core logs -f 200 # follow last 200 lines
 /config/scripts/ha core info        # show HA version and status
+/config/scripts/ha core update [ver] # update Core (blocks; no HA backup by default — take a PBS snapshot of VM 102 first, `--backup` for an HA backup)
 /config/scripts/ha addons           # list all addons
 /config/scripts/ha addons info <slug>     # show addon info
 /config/scripts/ha addons logs <slug>     # show addon logs (default 100 lines)
@@ -971,6 +972,12 @@ HA entity states cannot exceed 255 characters. SQL sensors returning JSON must:
 - Return the primary value as state (short)
 - Put detailed data in attributes
 - Example: `sensor.peak_power_data` returns `2.235` as state, peaks array in `peaks_json` attribute
+
+### HA 2026.11 (uppdaterad 2026-11-16 från 2026.10.4)
+- **HACS heter nu Marketplace** (inbyggt, Inställningar → Marketplace). Migreringen var automatisk; separat HACS går inte att installera igen. Kräver godkänd riskvarning + GitHub device sign-in för custom-repon.
+- **UniFi Network 11** (Zeus 10.6.109 → 11.1.47 ~2026-11-06) bröt `unifi`-integrationen med `KeyError: <site-id>` i `hub.py` (9 dagar nere). Löst av aiounifi v98 i 2026.11.1. Gamla `port_forward`/`traffic_rule`/`wlan`-switchar blev föräldralösa (`unavailable`); nya brandväggsregler heter `switch.utomhus_unifi_network_*`.
+- Visningsnamn byggs nu från enhet + entitet (entity_id oförändrade). Skärmdumpar före uppdateringen: `/config/screenshots/pre-2026.11/` (gitignorerad).
+- Borttagna custom_components 2026-11-16 (oanvända, arkiv i `/config/backups-custom_components-removed-2026-11-16.tar.gz`): `ica`, `trafikinfo_se` (avinstallerade via HACS), `sector`, `ica_shopping_list-main`. `localthings` ligger kvar (ska migreras).
 
 ### ares nätverkskort hänger sig (e1000e / I219-V)
 Proxmox-värdens NIC `nic0` (Intel I219-V, `0000:00:1f.6`, drivrutin e1000e, switchport 21 på
