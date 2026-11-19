@@ -34,7 +34,11 @@ def take_screenshot(dashboard_path="/lovelace/0", output_file="/config/www/scree
     
     service = Service('/usr/bin/chromedriver')
     driver = webdriver.Chrome(service=service, options=options)
-    
+    # Fail inside Python (so finally/quit runs) instead of hanging until an external
+    # `timeout` kills us and leaves orphaned chromium processes behind.
+    driver.set_page_load_timeout(60)
+    driver.set_script_timeout(30)
+
     try:
         ha_base = "http://homeassistant:8123"
         full_url = f"{ha_base}{dashboard_path}"

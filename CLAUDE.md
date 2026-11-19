@@ -788,6 +788,8 @@ python3 /config/scripts/ha_screenshot.py "/lovelace-elektricitet/oversikt" "/con
 # Read /config/www/screenshots/screenshot.png
 ```
 
+**Gotcha:** never wrap the script in an external `timeout` — killing Python leaves headless chromium behind (235 orphaned processes / 4.6 GB RAM 2026-11-19, later shots hung or rendered without icons). The script now sets `set_page_load_timeout(60)` so it fails internally and `driver.quit()` runs. Clean up orphans with `kill $(ps -eo pid,comm | awk '$2 ~ /^(chromium|chrome_crashpad|chromedriver)/ {print $1}')` — not `pkill -f chromium` (matches your own shell).
+
 Credentials stored in `secrets.yaml`:
 - `ha_username`: screenshot_bot
 - `ha_password`: (stored in secrets)
