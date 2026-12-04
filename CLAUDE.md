@@ -454,6 +454,20 @@ Integration `meshcore` v2.10.0 via HACS (custom repo `meshcore-dev/meshcore-ha`)
 - `custom_components/` är gitignorerad och konfigurationen ligger i `.storage` → ominstallation
   kräver HACS + config-flödet igen (TCP → `192.168.1.66:5002`, sedan Manage MQTT Brokers → Add Broker).
 
+- **Basnoden försvann från USB 2026-11-28 11:19** (`usb 1-3: USB disconnect, device number 4` på ares, aldrig
+  någon ny enumerering) → proxyn loopar `could not open port … [Errno 6] No such device or address` var 5:e
+  min (dev-noden i LXC:n finns kvar men pekar på en död enhet), mux:en loopar `startup synchronization
+  timeout` → docker-restart (1 800+ restarts), HA-entryn `setup_retry`, alla MeshCore-entiteter `unavailable`.
+  **Upptäcktes först 2026-12-04** — larm-automationen triggade aldrig eftersom `node_status` gick
+  `online → offline → unavailable` inom samma sekund och triggern `to: offline` + `for: 10 min` avbröts
+  av `unavailable`. Port-reset via sysfs (`echo 1/0 > /sys/bus/usb/devices/usb1/1-0:1.0/usb1-port3/disable`)
+  hjälpte inte → kräver fysisk ur-/inkoppling av Wio Tracker (port 1-3 på ares; ConBee=1-1, RFXtrx=1-2).
+  Diagnos utan SSH till LXC: `ha entry list meshcore` (`setup_retry`) + `lsusb | grep 2886` på ares.
+- **SSH till `ares` efter addon-omstart:** `known_hosts` ligger i `/root/.ssh` i addonen och nollställs vid
+  omstart → "Host key verification failed" (prompten kan inte besvaras utan tty). Första anslutningen:
+  `ssh -F ~/.ssh/config -o StrictHostKeyChecking=accept-new ares` (fingerprint ed25519
+  `SHA256:acyIR1GWQGqlyrXWxPwIeey1t4Z1c2ilomyUQgslHqM`). `docker`-aliaset har samma problem.
+
 ### Companion-delning (proxy + mux)
 Companion-firmware tar bara EN anslutning och protokollet saknar request-ID:n (OK/ERR går inte att
 knyta till en klient, `SYNC_NEXT_MESSAGE` tömmer enhetens enda inbox). Därför en protokollmedveten
