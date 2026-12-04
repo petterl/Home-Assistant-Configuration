@@ -24,6 +24,8 @@ usage() {
     echo "  supervisor logs [-f] [N] - Show Supervisor logs (N=lines, default 100)"
     echo "  host info        - Show Host info"
     echo "  host reboot      - Reboot the host"
+    echo "  backup list      - List backups (slug, name, date, size)"
+    echo "  backup new [name] [--full] - Create a backup (default: partial, HA config only; blocks until done)"
     echo "  addons           - List addons"
     echo "  addons info <slug>    - Show addon info"
     echo "  addons logs <slug> [-f] [N] - Show addon logs (N=lines, default 100)"
@@ -183,6 +185,41 @@ except Exception as e:
             *)
                 echo "Unknown host command: $2"
                 usage
+                ;;
+        esac
+        ;;
+    backup)
+        case "${2:-list}" in
+            list)
+                api_get "/backups" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)['data']['backups']
+for b in sorted(d, key=lambda b: b['date']):
+    print(f\"{b['slug']}  {b['date'][:19]}  {b['type']:8}  {b['size']:>8} MB  {b['name']}\")
+"
+                ;;
+            new)
+                # ha backup new [name] [--full]  — partial (homeassistant config only) unless --full
+                name=""; full=false
+                for a in "${@:3}"; do
+                    case "$a" in
+                        --full) full=true ;;
+                        *) name="$a" ;;
+                    esac
+                done
+                name="${name:-claude-$(date +%Y%m%d-%H%M)}"
+                if [ "$full" = true ]; then
+                    echo "Creating FULL backup '$name' (blocks until done)..."
+                    curl -s -m 3600 -X POST "$SUPERVISOR_API/backups/new/full" -H "$AUTH_HEADER" -H "Content-Type: application/json" -d "{\"name\": \"$name\"}"
+                else
+                    echo "Creating partial backup '$name' (HA config folder only, blocks until done)..."
+                    curl -s -m 3600 -X POST "$SUPERVISOR_API/backups/new/partial" -H "$AUTH_HEADER" -H "Content-Type: application/json" -d "{\"name\": \"$name\", \"homeassistant\": true}"
+                fi
+                echo
+                ;;
+            *)
+                echo "Usage: ha backup list | ha backup new [name] [--full]"
+                exit 1
                 ;;
         esac
         ;;

@@ -74,6 +74,7 @@ Dryckesbeståndet i källarens vinhylla, läst ur Grocy. Inmatning sker i dryck-
 | xiaomi_home | Xiaomi/Roborock devices (vacuum) |
 | frigate | Frigate NVR integration (HACS) — birdhouse camera + motion recording |
 | meshcore | MeshCore LoRa-mesh (HACS custom repo `meshcore-dev/meshcore-ha`) — basnod över USB + MQTT till meshat.se |
+| proxmoxve_custom | Proxmox VE Custom (`dougiteixeira/proxmoxve`, 6.0.10) — nod ares, VM 102, LXC 103/200–203, lagring, diskar. Domän bytt från `proxmoxve` 2026-12-04, se [Proxmox VE Custom](#proxmox-ve-custom-ha-integration) |
 
 ## File Structure
 | File | Purpose |
@@ -736,6 +737,8 @@ The `ha` command is available via `/config/scripts/ha`.
 /config/scripts/ha core logs -f 200 # follow last 200 lines
 /config/scripts/ha core info        # show HA version and status
 /config/scripts/ha core update [ver] # update Core (blocks; no HA backup by default — take a PBS snapshot of VM 102 first, `--backup` for an HA backup)
+/config/scripts/ha backup list      # list backups (slug, date, type, size, name)
+/config/scripts/ha backup new [name] [--full]  # create backup (default partial = HA config only, ~80 MB, ~1 min; blocks)
 /config/scripts/ha addons           # list all addons
 /config/scripts/ha addons info <slug>     # show addon info
 /config/scripts/ha addons logs <slug>     # show addon logs (default 100 lines)
@@ -980,6 +983,33 @@ HA entity states cannot exceed 255 characters. SQL sensors returning JSON must:
 - **UniFi Network 11** (Zeus 10.6.109 → 11.1.47 ~2026-11-06) bröt `unifi`-integrationen med `KeyError: <site-id>` i `hub.py` (9 dagar nere). Löst av aiounifi v98 i 2026.11.1. Gamla `port_forward`/`traffic_rule`/`wlan`-switchar blev föräldralösa (`unavailable`); nya brandväggsregler heter `switch.utomhus_unifi_network_*`.
 - Visningsnamn byggs nu från enhet + entitet (entity_id oförändrade). Skärmdumpar före uppdateringen: `/config/screenshots/pre-2026.11/` (gitignorerad).
 - Borttagna custom_components 2026-11-16 (oanvända, arkiv i `/config/backups-custom_components-removed-2026-11-16.tar.gz`): `ica`, `trafikinfo_se` (avinstallerade via HACS), `sector`, `ica_shopping_list-main`. `localthings` ligger kvar (ska migreras).
+
+### Proxmox VE Custom (HA-integration)
+Custom-integrationen `dougiteixeira/proxmoxve` (Marketplace, custom repo) övervakar ares: nod-status/CPU/
+minne/disk, QEMU 102, LXC 103/200/201/202/203, lagring `local` + `pbs`, NVMe-hälsa/wearout. Användare
+`homeassistant@pve` + token `ha-token` (read-only, se minnet). Entiteterna används i `/lovelace-system`
+(`sensor.node_ares_*`, `binary_sensor.node_ares_status`, `sensor.disk_ares_samsung_ssd_970_evo_1tb_*`).
+- **Domänbyte 2026-12-04:** version 6.0.0 bytte domän `proxmoxve` → `proxmoxve_custom` (krock med
+  core-integrationen). Marketplace vägrar då uppdatera ("changed its domain … uninstall it and install it
+  again"). Migrerat enligt upstreams recept: backup (`ha backup new`) → 6.0.0b0 manuellt i **både**
+  `custom_components/proxmoxve` och `custom_components/proxmoxve_custom` → `ha core restart` → den nya
+  integrationen skapade ny config entry (`01M90FFP6GPMG25EANVQ97J6M5`, gammal `01KH8X56…` togs bort),
+  flyttade alla 292 entiteter (108 aktiva) och 22 enheter med **oförändrade entity_id/device-id** (bara
+  unique_id-prefixet byttes) och raderade `custom_components/proxmoxve` själv → reparation
+  `domain_migration_restart` bekräftad via `POST /api/repairs/issues/fix` → omstart. Därefter 6.0.10
+  manuellt i `proxmoxve_custom` (zip från GitHub-releasen).
+- **Marketplace-posten försvann** vid omstarten efter migreringen (repo-id `514096198` "not found") —
+  repot måste **läggas till igen som custom repo och installeras i version ≥ 6.0.0** för att få
+  uppdateringar. `marketplace/repositories/add` kräver att riskvarningen är godkänd i Marketplace-UI:t
+  (`warning_accepted: false` → `warning_not_accepted`), vilket bara Petter kan göra. Inget krävs för
+  att integrationen ska fungera — bara för framtida uppdateringar.
+- Websocket-API för Marketplace: `marketplace/info`, `marketplace/repositories/list` (`categories`),
+  `marketplace/repositories/add|remove` (`repository`, `category`), `marketplace/repository/info`
+  (`repository_id`), `marketplace/repository/install` (`repository`, `version`),
+  `marketplace/repository/uninstall` (`repository`; raderar `local_path`, vägrar `repository_in_use`
+  om config entries finns).
+- Tjänsten `proxmoxve.backup` finns kvar som alias för `proxmoxve_custom.backup`.
+- Deprecation-varning i loggen från `migration.py` (`async_get_device`) var engångs vid migreringen.
 
 ### ares nätverkskort hänger sig (e1000e / I219-V)
 Proxmox-värdens NIC `nic0` (Intel I219-V, `0000:00:1f.6`, drivrutin e1000e, switchport 21 på
