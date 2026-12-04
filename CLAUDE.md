@@ -998,11 +998,12 @@ minne/disk, QEMU 102, LXC 103/200/201/202/203, lagring `local` + `pbs`, NVMe-hä
   unique_id-prefixet byttes) och raderade `custom_components/proxmoxve` själv → reparation
   `domain_migration_restart` bekräftad via `POST /api/repairs/issues/fix` → omstart. Därefter 6.0.10
   manuellt i `proxmoxve_custom` (zip från GitHub-releasen).
-- **Marketplace-posten försvann** vid omstarten efter migreringen (repo-id `514096198` "not found") —
-  repot måste **läggas till igen som custom repo och installeras i version ≥ 6.0.0** för att få
-  uppdateringar. `marketplace/repositories/add` kräver att riskvarningen är godkänd i Marketplace-UI:t
-  (`warning_accepted: false` → `warning_not_accepted`), vilket bara Petter kan göra. Inget krävs för
-  att integrationen ska fungera — bara för framtida uppdateringar.
+- **Marketplace-posten försvann** vid omstarten efter migreringen (repo-id `514096198` "not found").
+  Löst 2026-12-04 via websocket: `marketplace/warning/accept` (riskvarningen är **per användare** —
+  Supervisor-användaren som addonen kör som hade inte godkänt, Petter gav OK) → `marketplace/repositories/add`
+  (`dougiteixeira/proxmoxve`, integration) → `marketplace/repository/install` version `6.0.10` →
+  reparation `restart_required_…` → omstart. Posten har nu domän `proxmoxve_custom`, `installed: true`,
+  och uppdateringar fungerar igen som vanligt.
 - Websocket-API för Marketplace: `marketplace/info`, `marketplace/repositories/list` (`categories`),
   `marketplace/repositories/add|remove` (`repository`, `category`), `marketplace/repository/info`
   (`repository_id`), `marketplace/repository/install` (`repository`, `version`),
