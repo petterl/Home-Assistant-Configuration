@@ -93,7 +93,7 @@ Dryckesbeståndet i källarens vinhylla, läst ur Grocy. Inmatning sker i dryck-
 | `scripts/robonect.py` | Robonect (Gordon-mowern) API-klient/CLI — läs/styr/inställningar |
 | `esphome/` | ESPHome device configs (water meter, BT proxy) |
 | `dashboards/` | YAML Lovelace dashboards |
-| `www/meshcore-node-card.js` | Eget Lovelace-kort `custom:meshcore-node-card` (MeshCore-dashboarden) |
+| `www/meshcore-node-card.js` | Eget Lovelace-kort `custom:ullstamma-node-card` (MeshCore-dashboarden; filnamnet är kvar, elementet omdöpt 2026-12-16) |
 | `themes/` | Teman (`!include_dir_merge_named`): `icloud3_theme`, `meshcore/` (MeshCore Dark) |
 
 ## Lovelace Dashboards
@@ -344,7 +344,10 @@ Basnod **SE-Ullstamma-Base** = Seeed Wio Tracker L1 Pro med MeshCore Companion U
 släppt in i docker-hosten (LXC 105) där proxy + mux delar den mellan flera klienter (sedan 2026-10-07,
 se [Companion-delning](#companion-delning-proxy--mux)). HA:s enhetsregister visar firmware "Unknown" —
 integrationen läser inte ut den för basnoden; det är inte transportlagret.
-Integration `meshcore` v2.10.0 via HACS (custom repo `meshcore-dev/meshcore-ha`), installerad 2026-09-25.
+Integration `meshcore` via Marketplace (custom repo `meshcore-dev/meshcore-ha`), installerad 2026-09-25
+(v2.10.0), uppdaterad till **3.0.7** 2026-12-15 — entity_id:n oförändrade. Två följeintegrationer med egna
+sidopaneler: `meshcore_ui` 1.0.0 (`Ratty7198/MeshCore-HA-UI`, panel "MeshCore") och `meshcore_chat` 0.5.0
+(`mwolter805/meshcore-ha-chat`, panel `/meshcore-chat`).
 
 | Inställning | Värde |
 |-------------|-------|
@@ -407,7 +410,7 @@ Integration `meshcore` v2.10.0 via HACS (custom repo `meshcore-dev/meshcore-ha`)
   hela integrationen → USB-återanslutning, MQTT-återanslutning och ny export av privata nyckeln.
   Alla MeshCore-entiteter byter tillstånd i logbooken samtidigt — det är normalt.
 - **Dashboard `/lovelace-meshcore`** (`dashboards/meshcore.yaml`). Nodkorten är ett eget kort
-  `custom:meshcore-node-card` (`www/meshcore-node-card.js`, vanilla JS, inga beroenden) med
+  `custom:ullstamma-node-card` (`www/meshcore-node-card.js`, vanilla JS, inga beroenden) med
   `kind: base|repeater`; config-nycklarna är entity_ids (`online`, `battery`, `voltage`, `rssi`,
   `snr`, `noise`, `sent`, `received`, `tx_air`, `rx_air`, `uptime`, `temperature`, `path_len`,
   `neighbor_prefix`, för companion även `last_seen` (kontaktens binary_sensor) och `requests_ok/fail`).
@@ -420,6 +423,16 @@ Integration `meshcore` v2.10.0 via HACS (custom repo `meshcore-dev/meshcore-ha`)
   mindre märken/typsnitt, temperatur flyttas till namnraden och nyckel-id döljs i smala kort.
   Vyn tvingar temat `MeshCore Dark` (`themes/meshcore/meshcore.yaml`) så standardkort matchar.
   `ha-select` ignorerar temats fyllnadsfärger → använd `mushroom-select-card` för selects.
+  **Namnkrock (löst 2026-12-16):** kortet hette `meshcore-node-card`, men MeshCore Chat ≥ 0.5.0
+  (`meshcore-chat-panel.js`) registrerar ett eget element med samma namn. Den som laddas sist
+  kraschar med `Failed to execute 'define' … "meshcore-node-card" has already been used` (syns som
+  `frontend.js`-fel i core-loggen) → antingen dashboardens kort eller chat-panelen trasig beroende på
+  vilken sida som öppnas först. Därför prefixet `ullstamma-` — använd aldrig `meshcore-*` som
+  elementnamn för egna kort.
+  Kontaktlistan (auto-entities) visar bara `added_to_node: true` — alla ~70 upptäckta noder gav lika
+  många mushroom-template-kort (tung vy). Upptäckta noder: `select.meshcore_discovered_contact`.
+  **Mät inte frontend-prestanda med headless chromium i addonen:** HA-VM:en har 2 kärnor och är
+  ofta mättad, så även System-dashboarden "fryser" 20 s ibland — det säger inget om klienten.
   Förhandsgranska utan omstart: skapa en tillfällig storage-dashboard (`lovelace/dashboards/create`
   + `lovelace/config/save` med samma config), screenshot, ta bort den.
 - **Integrationsbugg — `sensor.meshcore_505500_node_count_se_ullstamma_base` = `unknown`** efter varje

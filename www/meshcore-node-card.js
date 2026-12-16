@@ -1,5 +1,5 @@
 /*
- * meshcore-node-card — Lovelace-kort för MeshCore-noder (dashboard "MeshCore").
+ * ullstamma-node-card (filen meshcore-node-card.js) — Lovelace-kort för MeshCore-noder (dashboard "MeshCore").
  *
  * Mörk, kortbaserad layout: statusbadge, uptime/temp, batteristapel, halvcirkel-
  * mätare för RSSI/SNR/brus med 24 h trendlinje (HA-historik), paketräknare och
@@ -99,7 +99,7 @@ class MeshcoreNodeCard extends HTMLElement {
       this._render();
     } catch (err) {
       // Historik är bara dekoration — kortet fungerar utan.
-      console.warn("meshcore-node-card: history", err);
+      console.warn("ullstamma-node-card: history", err);
     }
   }
 
@@ -493,6 +493,11 @@ class MeshcoreNodeCard extends HTMLElement {
   }
 }
 
-customElements.define("meshcore-node-card", MeshcoreNodeCard);
-window.customCards = window.customCards || [];
-window.customCards.push({ type: "meshcore-node-card", name: "MeshCore node", description: "Statuskort för MeshCore-noder" });
+// Elementet heter ullstamma-node-card (inte meshcore-node-card): integrationen
+// MeshCore Chat (>= 0.5.0) registrerar ett eget element med det namnet, och den som
+// laddas sist kraschar då med "name has already been used with this registry".
+if (!customElements.get("ullstamma-node-card")) {
+  customElements.define("ullstamma-node-card", MeshcoreNodeCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: "ullstamma-node-card", name: "MeshCore node", description: "Statuskort för MeshCore-noder" });
+}

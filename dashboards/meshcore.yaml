@@ -1,7 +1,7 @@
 # =============================================================================
 # MESHCORE - LoRa-mesh (basnod SE-Ullstamma-Base)
 # =============================================================================
-# Nodkorten är custom:meshcore-node-card (/local/meshcore-node-card.js, egen
+# Nodkorten är custom:ullstamma-node-card (/local/meshcore-node-card.js, egen
 # kod i www/). Resursen är registrerad i Lovelace-resurserna (storage).
 # Advert-knapparna på baskortet sänder över radio och kräver bekräftelse.
 title: MeshCore
@@ -29,7 +29,7 @@ views:
           grid-column: 1 / -1
 
       # --- Egen nod -----------------------------------------------------------
-      - type: custom:meshcore-node-card
+      - type: custom:ullstamma-node-card
         kind: base
         name: SE-Ullstamma-Base
         id: "505500"
@@ -46,7 +46,7 @@ views:
         delivery: sensor.meshcore_505500_last_message_delivery_se_ullstamma_base
 
       # --- Övervakad repeater -------------------------------------------------
-      - type: custom:meshcore-node-card
+      - type: custom:ullstamma-node-card
         kind: repeater
         name: SE0580-Ullstamma
         id: 1cb817
@@ -67,7 +67,7 @@ views:
 
       # --- Petters bärbara companions (telemetri var 7200 s) -------------------
       # ch1_battery(_voltage)/ch1_temperature skapas först när noden svarat på telemetri.
-      - type: custom:meshcore-node-card
+      - type: custom:ullstamma-node-card
         kind: companion
         name: SE-SM5XBV
         id: 4242d0
@@ -83,7 +83,7 @@ views:
         snr: sensor.meshcore_se_sm5xbv_snr
         signal_note: mätt hos basnoden
 
-      - type: custom:meshcore-node-card
+      - type: custom:ullstamma-node-card
         kind: companion
         name: SE-SM5XBC-2
         id: a57e8a
@@ -170,7 +170,12 @@ views:
               reverse: true
             filter:
               include:
+                # Bara kontakter som ligger på noden. Alla ~70 upptäckta noder gav
+                # lika många mushroom-template-kort och frös webbläsaren vid laddning;
+                # upptäckta noder finns i select.meshcore_discovered_contact / MeshCore-panelen.
                 - entity_id: binary_sensor.meshcore_*_contact
+                  attributes:
+                    added_to_node: true
                   options:
                     type: custom:mushroom-template-card
                     entity: this.entity_id
