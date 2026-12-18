@@ -621,6 +621,24 @@ data:
   message: "Någon vid dörren"
 ```
 
+### Plex Media Server (Atlas)
+Synology-paketet `PlexMediaServer` på Atlas (`192.168.1.9:32400`). HA-integrationen `plex` + MA:s Plex-provider beror på det.
+- **Symptom när paketet är stoppat:** Plex-appen på TV:n säger "ingen internetanslutning" fast Netflix fungerar;
+  HA:s `plex`-entry i `setup_retry`, alla `media_player.plex_*` `unavailable`. Diagnos: `curl http://192.168.1.9:32400/identity`
+  (connection refused = paketet nere). Hände 2026-12-08 14:04 → 2026-12-18 (HA:s "2 dagar" var bara senaste omstart —
+  Plex egen logg slutade 12-08). **Orsak:** DSM OOM-dödade Plex (Atlas = RS1221+, bara 4 GB RAM, max 2×16 GB). Plex fastnar
+  i en skanningsloop: "Part rename detected [X] was renamed [X]" (samma sökväg) för hela `/volume2/boozon/Movies`,
+  ~23 ggr/fil/dygn, ny "scheduled library update" var 5:e min → minnet tar slut. DSM-loggen visar OOM ~var 14:e dag sedan
+  2026-04; normalt startar den om, inte denna gång. **Grundorsak (fixad 2026-12-18):** biblioteket "Movies" hade
+  överlappande mappar, både `/volume2/boozon` och `/volume2/boozon/Movies` → varje fil sågs via två rötter och
+  flyttades fram och tillbaka vid varje skanning. Petter tog bort `/volume2/boozon`; kvar ska bara vara
+  `/volume2/boozon/Movies`. Lägg aldrig till en mapp och dess undermapp i samma bibliotek. Loggar: FileStation `/PlexMediaServer/AppData/Plex Media Server/Logs/`, DSM-systemlogg
+  `SYNO.Core.SyslogClient.Log` v1 `list` (`target=LOCAL`, `logtype=system`).
+- **Starta utan SSH:** DSM-API:t med Synology-integrationens inloggning (användare `homeassistant`, ur
+  `core.config_entries` → `synology_dsm`, läsning OK, skriv aldrig ut lösenordet): `SYNO.API.Auth login` →
+  `SYNO.Core.Package` v2 `list` (`additional=["status"]`) → `SYNO.Core.Package.Control` v1 `start id=PlexMediaServer`.
+  Därefter `ha entry reload <plex-entry>`. SSH till Atlas finns inte för Claude.
+
 ## LG Appliances (SmartThinQ)
 | Appliance | Entities |
 |-----------|----------|
