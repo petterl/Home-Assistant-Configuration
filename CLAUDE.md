@@ -361,7 +361,7 @@ sidopaneler: `meshcore_ui` 1.0.0 (`Ratty7198/MeshCore-HA-UI`, panel "MeshCore") 
 | Radio | 869.618 MHz, 62.5 kHz, SF8, CR 8, 22 dBm — **ändra inte** radioinställningarna |
 | Kontaktläge | Manual contact mode (integrationen slår på det) — noden lägger inte till kontakter själv, HA håller upptäckta. Rekommenderat, låt vara |
 | MQTT Broker 1 | `meshcore-mqtt.meshat.se:443`, websockets, TLS + verify, inget user/lösen, Auth Token på (audience `meshcore-mqtt.meshat.se`), Payload Mode `packet` (LetsMesh), IATA `LPI`. Topics `meshcore/{IATA}/{PUBLIC_KEY}/packets` + `/status` |
-| Övervakad repeater | **SE0580-Ullstamma** (`1cb817f5567d`, ~20 m bort) — status, telemetri & grannar var 7200 s (lösenord i config entry) |
+| Övervakad repeater | **SE0580-Ullstamma** (`1cb817f5567d`, ~20 m bort), Seeed SenseCAP Solar Node P1 (nRF52), firmware v1.19.0 sedan 2026-12-23 — status, telemetri & grannar var 7200 s (lösenord i config entry) |
 | Kontakter på noden | **SE-SM5XBV** (`4242d01aa7a1`) och **SE-SM5XBC-2** (`a57e8a604f5c`, med **C** — Petter kallar den "SE-SM5XBV-2") = Petters bärbara companions. Båda kontakter + *tracked clients* (telemetriförfrågan var 7200 s, flood tills väg är känd → basnoden sänder). DM/`status`-kommandot gäller bara SE-SM5XBV |
 | Basnodens publika nyckel | `505500c8885f10f604aad6889b6c9715e1c1cb6cf2598f0929cb3117be3b9a93` (inte hemlig; behövs när en annan nod ska lägga till basnoden utan att basnoden advertar) |
 
@@ -467,6 +467,10 @@ sidopaneler: `meshcore_ui` 1.0.0 (`Ratty7198/MeshCore-HA-UI`, panel "MeshCore") 
   `last_advert` uppdaterades INTE av companionens adverts 2026-09-27 fast DM gick fram direkt
   (SNR 12,75) — använd DM/telemetri, inte `last_advert`, för att avgöra om en nod nås.
   Räknarna `request_successes/failures` nollställs vid omladdning (bara i minnet).
+- **Uppdatera repeatern** (gjort 2026-12-23, 1.17.1 → 1.19.0): USB + `flasher.meshcore.io` i Chrome/Edge → SenseCAP
+  Solar Node P1 → Repeater → Enter DFU Mode → Flash, **utan Erase** (namn, radio, TX och repeat behölls). Spara
+  `get prv.key` lokalt först (går bara via USB-konsolen). **Klockan var fel efteråt** (maj 2024) → ställ den
+  med `time <epoch>` i konsolen och kontrollera med `clock`.
 - Repeatern tillagd via Configure → Add Repeater Station. Första login i config-flödet kan
   timea ut ("Login to repeater failed or timed out") — lyckas efter omladdning.
 - `custom_components/` är gitignorerad och konfigurationen ligger i `.storage` → ominstallation
