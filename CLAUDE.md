@@ -467,6 +467,9 @@ sidopaneler: `meshcore_ui` 1.0.0 (`Ratty7198/MeshCore-HA-UI`, panel "MeshCore") 
   `last_advert` uppdaterades INTE av companionens adverts 2026-09-27 fast DM gick fram direkt
   (SNR 12,75) — använd DM/telemetri, inte `last_advert`, för att avgöra om en nod nås.
   Räknarna `request_successes/failures` nollställs vid omladdning (bara i minnet).
+- **Batterilarmet kraschade tyst** (minst 2026-12-16 → 12-22, rättat 2026-12-24): efter omstart/omladdning får spänningssensorn
+  värde före procentsensorn, som då är `unavailable` → `round` utan default gav fel och ingen notis. Procenten tas nu
+  bara med om `is_number`.
 - **Uppdatera repeatern** (gjort 2026-12-23, 1.17.1 → 1.19.0): USB + `flasher.meshcore.io` i Chrome/Edge → SenseCAP
   Solar Node P1 → Repeater → Enter DFU Mode → Flash, **utan Erase** (namn, radio, TX och repeat behölls). Spara
   `get prv.key` lokalt först (går bara via USB-konsolen). **Klockan var fel efteråt** (maj 2024) → ställ den

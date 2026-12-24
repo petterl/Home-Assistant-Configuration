@@ -1859,8 +1859,8 @@
       - data:
           title: 'MeshCore: lågt batteri på repeater'
           message: SE0580-Ullstamma har {{ states('sensor.meshcore_1cb817f556_bat_se0580_ullstamma')
-            }} V ({{ states('sensor.meshcore_1cb817f556_battery_percentage_se0580_ullstamma')
-            | round(0) }} %).
+            }} V{% set p = states('sensor.meshcore_1cb817f556_battery_percentage_se0580_ullstamma')
+            %}{% if is_number(p) %} ({{ p | float | round(0) | int }} %){% endif %}.
         action: notify.mobile_app_petter_iphone
     - conditions:
       - condition: trigger
