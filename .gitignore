@@ -145,3 +145,6 @@ www/kartor/
 # Lokala skärmdumpar/arkiv (inte i publika repot)
 screenshots/
 backups-custom_components-removed-*.tar.gz
+
+# Local-only network/security notes (public repo)
+CLAUDE.local.md

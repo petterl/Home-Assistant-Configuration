@@ -32,6 +32,10 @@ Family home (4-6 rooms). Lights, blinds, sensors. Full energy monitoring.
 | MeshCore | Wio Tracker L1 via USB → LXC 105 → proxy+mux (`192.168.1.66:5002`) | LoRa-mesh basnod `SE-Ullstamma-Base`, delas mellan flera klienter via meshcore-mux. HA ansluter över TCP. Rapporterar till meshat.se:s MQTT. Se [MeshCore](#meshcore-lora-mesh) |
 | USB-passthrough | Proxmox `ares`, VM 102 | `usb0`=ConBee II `1cf1:0030` (`ttyACM0`), `usb1`=RFXtrx433 `0403:6001` (`ttyUSB0`, integration `rfxtrx` — se [RFXtrx](#rfxtrx-433-mhz)), Passthrough per vendor:device-id. Wio Tracker L1 `2886:1667` är **inte** längre på VM 102 (`usb2` borttagen 2026-10-07) — den sitter på LXC 105 via `dev0`. Proxmox-token är read-only; SSH-alias `ares` (root, addonens nyckel) för ändringar |
 
+### Extern åtkomst och nätverkssäkerhet
+Detaljerna (port forwards, brandvägg, fjärråtkomst, enheter) ligger i `/config/CLAUDE.local.md`, som är
+gitignorerad eftersom repot är publikt. Dokumentera sådant där, aldrig här eller i commit-meddelanden.
+
 ## Källaren (Grocy-bestånd)
 Dryckesbeståndet i källarens vinhylla, läst ur Grocy. Inmatning sker i dryck-appen
 (`dryck.sandholdt.se:8443`), inte i HA.
